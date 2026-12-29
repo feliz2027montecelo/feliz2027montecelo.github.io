@@ -620,8 +620,8 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
       } else if (primera) saltar(fase === 'fiesta' ? golpe : golpe - (fin - reloj()) / 1000);   // llegó tarde: se pone al día
     };
     // si la canción no arranca, la cuenta atrás sale igual
-    const sinCancion = () => { if (!avanza && conCancion) { conCancion = false; texto.textContent = GRACIAS; fin = reloj() + 5700; } };
-    if (conCancion) setTimeout(() => abierta === yo && sinCancion(), 8000);
+    const sinCancion = () => { if (!avanza && conCancion) { conCancion = false; texto.textContent = GRACIAS; fin = reloj() + cuentaDesde * 1000 + 700; } };
+    if (conCancion) setTimeout(() => abierta === yo && sinCancion(), 4000);
     const oirYT = e => {
       if (!marcoYT || e.source !== marcoYT.contentWindow) return;
       try {
