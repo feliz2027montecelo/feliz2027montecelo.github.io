@@ -71,6 +71,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
 .conmusica .y{order:4!important;width:auto;grid-template-columns:200px auto;margin-top:14px!important}
 .conmusica .y p{display:none}
 .conmusica .y .k{margin:0;min-height:50px;padding:0 20px;border-radius:25px;background:#174b86;color:#fff;font-size:16px;font-weight:700;text-decoration:none;text-align:center}
+.conmusica.previa .y .k{background:#fff;color:#0b3a6e}
 .envio .d{order:3;margin-top:10px;font-weight:700;font-size:15.5px;line-height:1.35;color:#ffd98a;text-wrap:balance}
 .envio.f h1{font-size:clamp(20px,5.9vw,32px)!important;line-height:1.2}
 .envio.f h1{min-height:2.4em;display:grid;align-content:center}
@@ -178,7 +179,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
     // ajusta al reproductor para que el 2027 se encienda justo entonces.
     const CUENTA = cuenta || (youtube && golpe ? 10 : 5);
     let conCancion = !!(youtube && golpe) && !espera && !quieto;
-    let fin = espera ? ANO : conCancion ? Infinity : ahora + (quieto ? 0 : CUENTA * 1000 + 700);
+    let fin = espera ? ANO : conCancion || (envio && youtube) ? Infinity : ahora + (quieto ? 0 : CUENTA * 1000 + 700);
     const cuentaDesde = espera ? 10 : CUENTA;
 
     const host = document.createElement('div');
@@ -588,6 +589,16 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
     // vista: no se copia ni se guarda. «Otra música» vuelve a la de la app.
     let otra = false;
     const marco = $('.y');
+    // La tarjeta espera a «Play»: hasta entonces no hay ni canción ni cuenta atrás
+    let empezada = !(envio && youtube);
+    caja.classList.toggle('previa', !empezada);
+    const empezar = () => {
+      if (empezada) return;
+      empezada = true; caja.classList.remove('previa');
+      alternar();
+      if (conCancion) setTimeout(() => abierta === yo && sinCancion(), 4000);
+      else fin = reloj();
+    };
     const YT = 'https://www.youtube-nocookie.com';
     let marcoYT = null, sonando = false, insistir = 0;
     const orden = (o) => { try { marcoYT?.contentWindow.postMessage(JSON.stringify(o), YT); } catch (e) {} };
@@ -598,7 +609,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
     const reproductor = () => {
       const lado = document.createElement('div');
       marcoYT = document.createElement('iframe');
-      marcoYT.src = `${YT}/embed/${encodeURIComponent(youtube)}?enablejsapi=1&autoplay=1&playsinline=1&rel=0${golpe ? '&start=' + Math.max(0, Math.round(desde)) : ''}&origin=${encodeURIComponent(location.origin)}`;
+      marcoYT.src = `${YT}/embed/${encodeURIComponent(youtube)}?enablejsapi=1&autoplay=${empezada ? 1 : 0}&playsinline=1&rel=0${golpe ? '&start=' + Math.max(0, Math.round(desde)) : ''}&origin=${encodeURIComponent(location.origin)}`;
       marcoYT.title = 'Canción en YouTube'; marcoYT.allow = 'autoplay; encrypted-media; fullscreen';
       marcoYT.referrerPolicy = 'strict-origin-when-cross-origin';
       marcoYT.addEventListener('load', () => orden({ event: 'listening', id: 1, channel: 'widget' }));
@@ -621,12 +632,13 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
     };
     // si la canción no arranca, la cuenta atrás sale igual
     const sinCancion = () => { if (!avanza && conCancion) { conCancion = false; texto.textContent = GRACIAS; fin = reloj() + cuentaDesde * 1000 + 700; } };
-    if (conCancion) setTimeout(() => abierta === yo && sinCancion(), 4000);
+    if (conCancion && empezada) setTimeout(() => abierta === yo && sinCancion(), 4000);
     const oirYT = e => {
       if (!marcoYT || e.source !== marcoYT.contentWindow) return;
       try {
         const q = JSON.parse(e.data)?.info;
         if (q?.playerState !== undefined) sonando = q.playerState === 1 || q.playerState === 3;
+        if (q?.playerState === 1) empezar();   // también vale el play del propio vídeo
         if (typeof q?.currentTime === 'number') cuadrar(q.currentTime);
       } catch (x) {}
     };
@@ -646,11 +658,12 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
         // una traca de bienvenida, para que se oiga desde el primer momento
         if (fase === 'fiesta' && !quieto) for (let i = 0; i < 5; i++) setTimeout(() => musica === m && alAzar(), i * 260);
       } } catch (e) { $('.k').hidden = true; }
-      $('.k').textContent = musica ? 'Parar' : 'Música';
+      $('.k').textContent = musica ? 'Parar' : youtube ? '▶ Play' : 'Música';
       $('.k').setAttribute('aria-pressed', String(!!musica));
       if (youtube && !otra) tocarYT(!!musica);
     };
-    $('.k').addEventListener('click', alternar);
+    if (!empezada) $('.k').textContent = '▶ Play';
+    $('.k').addEventListener('click', () => empezada ? alternar() : empezar());
     const visible = () => musica && (document.hidden ? musica.ac.suspend() : musica.ac.resume());
     document.addEventListener('visibilitychange', visible);
     function quitar() {
@@ -673,10 +686,10 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
     abierta = yo;
     if (!envio) setTimeout(() => abierta === yo && traerVideo(), 50);
     if (youtube) reproductor();
-    if (!sonido) alternar();
+    if (!sonido && empezada) alternar();
     caja.addEventListener('pointerdown', () => {
       if (musica && musica.ac && musica.ac.state === 'suspended') musica.ac.resume().catch(() => {});
-      if (youtube && !otra && !sonando) tocarYT(true);
+      if (musica && youtube && !otra && !sonando) tocarYT(true);
     }, { passive: true });
     medir(); textosDe(Math.ceil((fin - reloj()) / 1000));
     if (!quieto) luz.set(meta);

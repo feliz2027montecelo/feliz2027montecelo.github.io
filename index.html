@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#061325">
 <link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://i.ytimg.com">
 <style>html,body{margin:0;min-height:100%;background:#061325;color:#fff;font:600 20px/1.45 system-ui,sans-serif}p{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}</style>
-<link rel="preload" as="script" href="tarjeta.js?v=4">
+<link rel="preload" as="script" href="tarjeta.js?v=5">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 </head><body><script>
 // Caduca el día de Reyes (hora de Madrid); con #fin se ve cómo quedará.
@@ -25,7 +25,7 @@ const caducada = location.hash === '#fin' || Date.now() >= Date.parse('2027-01-0
 if (caducada) document.body.innerHTML = '<p>Esta felicitación ya no está disponible.</p>';
 else {
   const s = document.createElement('script');
-  s.src = 'tarjeta.js?v=4';
+  s.src = 'tarjeta.js?v=5';
   s.onload = () => Felicitacion2027.abrir({ ahora: Felicitacion2027.ANO + 3600000, envio: true, youtube: 'aAkMkVFwAoo', golpe: 57, cuenta: 3, desde: 54 });
   s.onerror = () => { document.body.innerHTML = '<p>No se ha podido abrir. Prueba otra vez en un momento.</p>'; };
   document.head.append(s);
