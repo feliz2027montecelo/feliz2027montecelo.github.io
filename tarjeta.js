@@ -73,6 +73,8 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
 .conmusica .y .k{margin:0;min-height:50px;padding:0 20px;border-radius:25px;background:#174b86;color:#fff;font-size:16px;font-weight:700;text-decoration:none;text-align:center}
 .envio .d{order:3;margin-top:10px;font-weight:700;font-size:15.5px;line-height:1.35;color:#ffd98a;text-wrap:balance}
 .envio.f h1{font-size:clamp(20px,5.9vw,32px)!important;line-height:1.2}
+.envio.f h1{min-height:2.4em;display:grid;align-content:center}
+.envio .d{opacity:0;transition:opacity .6s}.envio.ya .d{opacity:1}
 .envio.f .n{order:1;margin-top:8px!important;font-size:14px!important;font-weight:500;line-height:1.4;color:#cfe0f5!important}
 .envio h1{font-size:29px;line-height:1.12}
 .envio .n{font-size:17px;line-height:1.45;margin-top:14px;color:#ffe2a8}
@@ -436,7 +438,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
     function textosDe(quedan) {
       if (quedan <= 0) {
         if (fase === 'fiesta') return;
-        fase = 'fiesta'; escribir('2027');
+        fase = 'fiesta'; escribir('2027'); caja.classList.add('ya');
         poner(h1, envio ? FRASE : `Feliz año nuevo, ${nombre || 'compañeros'}`);
         setTimeout(() => abierta === yo && traerVideo(), 200);
         if (!envio) poner(p, 'Gracias por cada turno y cada noche de 2026. Que el 2027 nos traiga salud y turnos tranquilos.');
@@ -455,7 +457,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
       if (cifra !== ultimo) escribir(ultimo = cifra);
       fase = 'espera';
       poner(lista, enumerar(companeros));
-      if (!espera) { poner(h1, envio ? FRASE : 'Adiós, 2026'); return; }
+      if (!espera) { poner(h1, 'Adiós, 2026'); return; }
       const h = Math.floor(quedan / 3600), m = Math.ceil(quedan % 3600 / 60);
       poner(h1, quedan <= 60 ? `Quedan ${quedan} s` : `Quedan ${m === 60 ? h + 1 + ' h' : (h ? h + ' h ' : '') + m + ' min'}`);
       poner(p, 'A medianoche el hospital encenderá el 2027. Si esta noche te toca turno, gracias por estar ahí.');

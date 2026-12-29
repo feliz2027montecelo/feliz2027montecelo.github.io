@@ -23,7 +23,7 @@ const caducada = location.hash === '#fin' || Date.now() >= Date.parse('2027-01-0
 if (caducada) document.body.innerHTML = '<p>Esta felicitación ya no está disponible.</p>';
 else {
   const s = document.createElement('script');
-  s.src = 'tarjeta.js?v=2';
+  s.src = 'tarjeta.js?v=3';
   s.onload = () => Felicitacion2027.abrir({ ahora: Felicitacion2027.ANO + 3600000, envio: true, youtube: 'aAkMkVFwAoo', golpe: 57, cuenta: 3, desde: 54 });
   s.onerror = () => { document.body.innerHTML = '<p>No se ha podido abrir. Prueba otra vez en un momento.</p>'; };
   document.head.append(s);
